@@ -91,11 +91,17 @@ http
 const pingUrl = process.env.RENDER_URL;
 if (pingUrl) {
   const INTERVAL_MS = 4 * 60 * 1000; // co 4 minuty
+  // Użyj odpowiedniego modułu (http lub https) w zależności od protokołu URL
+  const lib = pingUrl.startsWith('https') ? require('https') : require('http');
   const ping = () => {
-    http
-      .get(pingUrl, (res) => res.resume())
-      .on('error', (e) => console.log(`Self-ping błąd: ${e.message}`));
-    console.log(`Self-ping do ${pingUrl} o ${new Date().toLocaleTimeString('pl-PL')}`);
+    try {
+      lib
+        .get(pingUrl, (res) => res.resume())
+        .on('error', (e) => console.log(`Self-ping błąd: ${e.message}`));
+      console.log(`Self-ping do ${pingUrl} o ${new Date().toLocaleTimeString('pl-PL')}`);
+    } catch (e) {
+      console.log(`Self-ping błąd: ${e.message}`);
+    }
   };
   ping();
   setInterval(ping, INTERVAL_MS);
